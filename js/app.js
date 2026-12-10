@@ -137,7 +137,9 @@ const estado = {
   periodoInicio: null,   // primer mes navegable; null hasta que se lea
   vista: 'inicio',
   tipos: [],
-  d: { gastos: [], balance: [], balanceMes: [], total: [], resumen: [], lista: [], tareas: [], servicios: [] },
+  d: { gastos: [], balance: [], balanceMes: [], total: [], resumen: [], lista: [], tareas: [], servicios: [], plantas: [] },
+  ajustes: null,          // ajustes de Casa: temporada y avisos
+  casaSeg: (() => { try { return localStorage.getItem('nutria_casa_seg') || 'tareas'; } catch { return 'tareas'; } })(),
   enCola: 0,
   cargando: true,
   fotoPendiente: null,
@@ -150,7 +152,7 @@ const SECCIONES = [
   { id: 'gastos',    txt: 'Gastos',    ic: 'recibo' },
   { id: 'servicios', txt: 'Servicios', ic: 'calendario' },
   { id: 'lista',     txt: 'Lista',     ic: 'carrito' },
-  { id: 'tareas',    txt: 'Tareas',    ic: 'escoba' },
+  { id: 'tareas',    txt: 'Casa',      ic: 'escoba' },   // Tareas + Plantinutrias
 ];
 
 // ------------------------------------------------------- barra de distribucion
@@ -234,7 +236,7 @@ function cabecera() {
     gastos: `Gastos de<br><span class="suave">${mesLargo(estado.periodo)}</span>`,
     servicios: 'Servicios<br><span class="suave">por pagar</span>',
     lista:  'Lista de<br><span class="suave">compras</span>',
-    tareas: 'Tareas de<br><span class="suave">la casa</span>',
+    tareas: 'Cosas de<br><span class="suave">la casa</span>',
   };
   const cola = estado.enCola
     ? `<span class="cola-pastilla">${iconos.nube} ${estado.enCola} en cola</span>` : '';
@@ -302,6 +304,7 @@ function vInicio() {
   const pendientes = lista.filter((i) => !i.comprado);
   const urgentes   = tareas.filter((t) => t.dias_restantes <= 0);
   const mias       = tareas.filter((t) => t.asignado_a === estado.usuario.id && t.dias_restantes <= 1);
+  const aRegar     = (estado.d.plantas || []).filter((p) => p.dias_restantes != null && p.dias_restantes <= 0);
 
   const nombreOtro = escapar(otro?.nombre || '');
   const frase = Math.abs(saldo) < 0.01
@@ -386,6 +389,25 @@ function vInicio() {
         ? porVencer.map(filaServicio).join('')
         : `<div class="fila-sub">Nada pendiente ${etiquetaMes()}</div>`}
     </div>
+
+    ${aRegar.length ? `
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <span class="chapa verde">${iconos.hoja}</span>
+          <h2>Hoy toca regar</h2>
+          <span class="insignia">${aRegar.length}</span>
+        </div>
+        ${aRegar.map((p) => `
+          <div class="fila">
+            <div class="fila-txt">
+              <div class="fila-tit">${escapar(p.nombre)}</div>
+              <div class="fila-sub" style="color:${p.dias_restantes < 0 ? 'var(--rojo)' : 'var(--ink-3)'}">
+                ${escapar(textoAccion(p))} · ${cuandoPlanta(p).txt}</div>
+            </div>
+            <button class="casilla" data-accion="regar" data-id="${p.id}"
+                    aria-label="${escapar(p.accion)} a ${escapar(p.nombre)}">${iconos.chulo}</button>
+          </div>`).join('')}
+      </div>` : ''}
 
     <div class="tarjeta">
       <div class="tarjeta-cab">
@@ -604,7 +626,94 @@ const itemFila = (i) => `
             aria-label="Quitar" style="background:none;color:var(--ink-3)">${iconos.cerrar}</button>
   </div>`;
 
+// ---------------------------------------------------------------- casa
+
+/** Cuanto falta para la proxima vez, dicho como se diria en voz alta. */
+function cuandoPlanta(p) {
+  if (p.ultimo_riego == null) return { txt: 'Sin fecha', clase: 'proximo' };
+  const d = Number(p.dias_restantes);
+  if (d < -1) return { txt: `Atrasada ${-d} días`, clase: 'vencido' };
+  if (d === -1) return { txt: 'Atrasada 1 día', clase: 'vencido' };
+  if (d === 0) return { txt: 'Hoy', clase: 'hoy' };
+  if (d === 1) return { txt: 'Mañana', clase: 'proximo' };
+  return { txt: `En ${d} días`, clase: 'proximo' };
+}
+
+const hace = (n) => (n === 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`);
+const textoAccion = (p) => `${p.accion}${p.cantidad_actual ? ' ' + p.cantidad_actual : ''}`;
+const formatoHora = (h) => `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`;
+
 function vTareas() {
+  const seg = estado.casaSeg === 'plantas' ? 'plantas' : 'tareas';
+  return `
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div class="segmentos" role="tablist" style="flex:1">
+        <button role="tab" data-accion="casa-seg" data-seg="tareas"
+                aria-selected="${seg === 'tareas'}">Tareas</button>
+        <button role="tab" data-accion="casa-seg" data-seg="plantas"
+                aria-selected="${seg === 'plantas'}">Plantinutrias</button>
+      </div>
+      <button class="btn-icono" data-accion="ajustes-casa" aria-label="Ajustes de Casa"
+              style="width:44px;height:44px;border-radius:13px">${iconos.ajustes}</button>
+    </div>
+    ${seg === 'plantas' ? vPlantas() : vListaTareas()}`;
+}
+
+function vPlantas() {
+  const plantas = [...(estado.d.plantas || [])].sort((a, b) =>
+    (a.dias_restantes == null ? -1e9 : a.dias_restantes) - (b.dias_restantes == null ? -1e9 : b.dias_restantes));
+  if (!plantas.length) return `
+    <div class="vacio">${nutriaDormida(72)}
+      <strong>No hay plantas</strong>
+      <p>Agrega la primera con el botón naranja.</p></div>`;
+
+  const a = estado.ajustes;
+  const inv = plantas[0].es_invierno;
+  const sinFecha = plantas.filter((p) => p.ultimo_riego == null).length;
+
+  return `<div class="deslizar-entrada">
+    <div class="fila-sub wrap" style="margin:0 2px 12px">
+      Temporada: <b style="color:var(--ink)">${inv ? 'invierno' : 'verano'}</b>${a
+        ? ` · invierno de ${MESES[a.invierno_desde - 1]} a ${MESES[a.invierno_hasta - 1]}` : ''}
+    </div>
+    ${sinFecha ? `<div class="aviso info" style="margin-bottom:14px">${iconos.destello}
+      <span>${sinFecha === 1 ? 'A una planta le falta' : `A ${sinFecha} plantas les falta`} la fecha del
+      último riego. Ponla en Ajustes o tocando "Editar".</span></div>` : ''}
+    ${plantas.map((p) => {
+      const c = cuandoPlanta(p);
+      const otraFrec = p.frecuencia_invierno && p.frecuencia_invierno !== p.frecuencia_dias
+        ? ` <span style="color:var(--ink-3);font-weight:500">· en ${p.es_invierno ? 'verano' : 'invierno'} cada
+             ${p.es_invierno ? p.frecuencia_dias : p.frecuencia_invierno}</span>` : '';
+      return `
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <span class="chapa verde">${iconos.hoja}</span>
+          <div style="flex:1;min-width:0">
+            <h2>${escapar(p.nombre)}</h2>
+            ${p.especie ? `<div class="fila-sub">${escapar(p.especie)}</div>` : ''}
+          </div>
+          <span class="cinta ${c.clase}">${c.txt}</span>
+        </div>
+        <div class="planta-cuidado">${iconos.gota}
+          <span>${p.cantidad_actual ? escapar(p.cantidad_actual) + ' · ' : ''}cada ${p.frecuencia_actual} días${otraFrec}</span>
+        </div>
+        ${p.instruccion ? `<div class="fila-sub wrap">${escapar(p.instruccion)}</div>` : ''}
+        ${p.nota ? `<div class="fila-sub wrap">${escapar(p.nota)}</div>` : ''}
+        <div class="fila-sub wrap" style="margin-top:6px">
+          ${p.ultimo_riego == null ? 'Todavía sin fecha del último riego'
+            : `Última vez ${hace(p.dias_desde)}${p.ultimo_por_nombre ? `, ${escapar(p.ultimo_por_nombre)}` : ''}
+               · ${escapar(fechaCorta(p.ultimo_riego))}`}
+        </div>
+        <div class="dos" style="margin-top:12px">
+          <button class="btn acento" data-accion="regar" data-id="${p.id}">${escapar(textoAccion(p))}</button>
+          <button class="btn suave" data-accion="editar-planta" data-id="${p.id}">Editar</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function vListaTareas() {
   const { tareas } = estado.d;
   if (!tareas.length) return `
     <div class="vacio">${nutriaDormida(72)}
@@ -832,6 +941,120 @@ function hojaTarea() {
     </form>`);
 }
 
+
+function hojaPlanta(p = null) {
+  const e = !!p;
+  const v = (k) => escapar(p?.[k] ?? '');
+  abrirHoja(`
+    <h2 id="hoja-titulo">${e ? escapar(p.nombre) : 'Nueva planta'}</h2>
+    <form data-form="planta" data-id="${p?.id || ''}" data-riego="${p?.ultimo_riego || ''}">
+      <div class="dos">
+        <div class="campo"><label>Nombre</label>
+          <input class="entrada" name="nombre" required placeholder="Coco" value="${v('nombre')}"></div>
+        <div class="campo"><label>Qué planta es</label>
+          <input class="entrada" name="especie" placeholder="Orquídea" value="${v('especie')}"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label>Qué se hace</label>
+          <input class="entrada" name="accion" list="acciones-planta" required value="${escapar(p?.accion ?? 'Regar')}">
+          <datalist id="acciones-planta"><option value="Regar"><option value="Sumergir"><option value="Cambiar agua"></datalist></div>
+        <div class="campo"><label>Cuánta agua</label>
+          <input class="entrada" name="cantidad" placeholder="½ L" value="${v('cantidad')}"></div>
+      </div>
+      <div class="dos">
+        <div class="campo"><label>Cada (días)</label>
+          <input class="entrada" name="frecuencia_dias" type="number" min="1" required
+                 value="${p?.frecuencia_dias ?? 7}"></div>
+        <div class="campo"><label>En invierno</label>
+          <input class="entrada" name="frecuencia_invierno" type="number" min="1"
+                 placeholder="Igual" value="${p?.frecuencia_invierno ?? ''}"></div>
+      </div>
+      <div class="campo"><label>Agua en invierno</label>
+        <input class="entrada" name="cantidad_invierno" placeholder="Igual que en verano" value="${v('cantidad_invierno')}"></div>
+      <div class="campo"><label>Cómo se hace</label>
+        <input class="entrada" name="instruccion" placeholder="Sumergir en un bowl con agua" value="${v('instruccion')}"></div>
+      <div class="campo"><label>Nota</label>
+        <input class="entrada" name="nota" placeholder="O antes, si las raíces se ven secas" value="${v('nota')}"></div>
+      <div class="campo"><label>Último riego</label>
+        <input class="entrada" name="ultimo_riego" type="date" max="${hoy()}" value="${p?.ultimo_riego ?? ''}"></div>
+      <button class="btn acento" type="submit">${e ? 'Guardar' : 'Agregar planta'}</button>
+      ${e ? `<button class="btn fantasma" type="button" data-accion="quitar-planta" data-id="${p.id}"
+                     style="color:var(--rojo)">Quitar planta</button>` : ''}
+      <button class="btn fantasma" type="button" data-accion="cerrar-hoja">Cancelar</button>
+    </form>`);
+}
+
+/** Configuracion de Casa: temporada, avisos y la fecha del ultimo riego de cada planta. */
+function hojaAjustesCasa() {
+  const a = estado.ajustes || {
+    invierno_desde: 6, invierno_hasta: 9, avisos_activos: true, avisos_horas: [8],
+    avisos_insistir: true, avisos_plantas: true, avisos_servicios: true, avisos_tareas: true,
+  };
+  const n = a.avisos_horas.length;
+  const sugeridas = [8, 13, 19];
+  const meses = (sel) => MESES.map((m, i) =>
+    `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>${m}</option>`).join('');
+  const horas = (sel) => Array.from({ length: 24 }, (_, h) =>
+    `<option value="${h}" ${h === sel ? 'selected' : ''}>${formatoHora(h)}</option>`).join('');
+  const marca = (k) => (a[k] ? 'checked' : '');
+  const plantas = estado.d.plantas || [];
+
+  abrirHoja(`
+    <h2 id="hoja-titulo">Ajustes de Casa</h2>
+    <form data-form="ajustes">
+      <h3 class="ajustes-titulo">Último riego</h3>
+      ${plantas.map((p) => `
+        <div class="fila" style="padding:7px 0">
+          <div class="fila-txt"><div class="fila-tit">${escapar(p.nombre)}</div>
+            <div class="fila-sub">${escapar(textoAccion(p))} · cada ${p.frecuencia_actual} días</div></div>
+          <input class="entrada" type="date" name="riego" data-id="${p.id}"
+                 data-original="${p.ultimo_riego || ''}" value="${p.ultimo_riego || ''}"
+                 max="${hoy()}" style="width:auto;padding:9px 11px;font-size:16px">
+        </div>`).join('')}
+
+      <h3 class="ajustes-titulo">Temporada</h3>
+      <div class="dos">
+        <div class="campo"><label>Invierno desde</label>
+          <select class="entrada" name="invierno_desde">${meses(a.invierno_desde)}</select></div>
+        <div class="campo"><label>Hasta</label>
+          <select class="entrada" name="invierno_hasta">${meses(a.invierno_hasta)}</select></div>
+      </div>
+      <div class="fila-sub wrap">El resto del año es verano. Las plantas que tienen frecuencia de
+        invierno la usan solas en esos meses.</div>
+
+      <h3 class="ajustes-titulo">Avisos</h3>
+      <label class="interruptor"><input type="checkbox" name="avisos_activos" ${marca('avisos_activos')}>
+        Enviar avisos</label>
+      <div class="campo"><label>Cuántos al día</label>
+        <div class="pastillas" data-grupo="avisos_n">
+          ${[1, 2, 3].map((k) => `<button type="button" class="pastilla" data-valor="${k}"
+             aria-pressed="${k === n}">${k}</button>`).join('')}
+        </div></div>
+      <div class="horas-avisos" data-n="${n}">
+        ${[0, 1, 2].map((i) => `
+          <div class="campo hora-aviso" data-i="${i}"><label>${['Primero', 'Segundo', 'Tercero'][i]}</label>
+            <select class="entrada" name="hora_${i}">${horas(a.avisos_horas[i] ?? sugeridas[i])}</select></div>`).join('')}
+      </div>
+      <label class="interruptor"><input type="checkbox" name="avisos_insistir" ${marca('avisos_insistir')}>
+        Insistir cada día mientras algo siga atrasado</label>
+      <div class="campo" style="margin-top:6px"><label>Qué avisar</label>
+        <label class="interruptor"><input type="checkbox" name="avisos_plantas" ${marca('avisos_plantas')}> Riego de plantas</label>
+        <label class="interruptor"><input type="checkbox" name="avisos_servicios" ${marca('avisos_servicios')}> Servicios por vencer</label>
+        <label class="interruptor"><input type="checkbox" name="avisos_tareas" ${marca('avisos_tareas')}> Tareas atrasadas</label>
+      </div>
+      <div id="avisos-telefono">${bloqueAvisosTelefono()}</div>
+
+      <button class="btn acento" type="submit">Guardar ajustes</button>
+      <button class="btn fantasma" type="button" data-accion="cerrar-hoja">Cancelar</button>
+    </form>`);
+}
+
+/** Estado de los avisos en ESTE telefono. Se completa en la entrega de avisos. */
+function bloqueAvisosTelefono() {
+  return `<div class="aviso info">${iconos.destello}
+    <span>Para recibirlos en el teléfono, cada uno los activa en su iPhone. Ese paso llega en la
+    siguiente entrega; lo que configures aquí ya queda guardado.</span></div>`;
+}
 
 async function hojaDetalleGasto(gastoId) {
   const g = (estado.d.gastos || []).find((x) => x.id === gastoId);
@@ -1067,15 +1290,17 @@ const grupoValor = (form, grupo) =>
 
 async function cargar() {
   const p = estado.periodo;
-  const [gastos, balance, balanceMes, total, resumen, lista, tareas, servicios] = await Promise.all([
+  const [gastos, balance, balanceMes, total, resumen, lista, tareas, servicios, plantas, ajustes] = await Promise.all([
     api.traerGastos(p), api.traerBalance(), api.traerBalanceMes(p), api.traerTotalMes(p),
     api.traerResumenMes(p), api.traerLista(), api.traerTareas(),
-    api.traerServicios(p),
+    api.traerServicios(p), api.traerPlantas(),
+    api.traerAjustes().catch(() => estado.ajustes),
   ].map((x) => x.catch(() => [])));
   // Si se cambio de mes mientras esto cargaba, la respuesta es de otro mes: pisar
   // el estado con ella mostraria numeros de un mes bajo el titulo de otro.
   if (p !== estado.periodo) return false;
-  estado.d = { gastos, balance, balanceMes, total, resumen, lista, tareas, servicios };
+  estado.d = { gastos, balance, balanceMes, total, resumen, lista, tareas, servicios, plantas };
+  if (ajustes && !Array.isArray(ajustes)) estado.ajustes = ajustes;
   return true;
 }
 
@@ -1204,6 +1429,46 @@ document.addEventListener('click', async (ev) => {
 
   if (accion === 'saldar') hojaSaldar();
 
+  if (accion === 'casa-seg') {
+    vibrar();
+    estado.casaSeg = b.dataset.seg;
+    try { localStorage.setItem('nutria_casa_seg', estado.casaSeg); } catch { /* nada */ }
+    pintar();
+  }
+
+  if (accion === 'ajustes-casa') hojaAjustesCasa();
+
+  if (accion === 'editar-planta') {
+    const pl = (estado.d.plantas || []).find((x) => x.id === id);
+    if (pl) hojaPlanta(pl);
+  }
+
+  if (accion === 'regar') {
+    const pl = (estado.d.plantas || []).find((x) => x.id === id);
+    if (!pl || b.disabled) return;
+    vibrar(14);
+    b.disabled = true;
+    b.dataset.marcada = '1';
+    try {
+      await api.regarPlanta(id, estado.usuario.id);
+      await refrescar();
+      const ya = (estado.d.plantas || []).find((x) => x.id === id);
+      brindis(`${pl.nombre}: listo${ya?.proxima_fecha ? `. La próxima, ${fechaCorta(ya.proxima_fecha).toLowerCase()}` : ''}`);
+    } catch {
+      brindis('No se pudo guardar');
+      b.disabled = false; b.dataset.marcada = '0';
+    }
+  }
+
+  if (accion === 'quitar-planta') {
+    const pl = (estado.d.plantas || []).find((x) => x.id === id);
+    if (!pl || !confirm(`¿Quitar a ${pl.nombre}? Deja de aparecer y de avisar.`)) return;
+    try {
+      await api.actualizarPlanta(id, { activa: false });
+      cerrarHoja(); brindis(`${pl.nombre} ya no está en la lista`); await refrescar();
+    } catch { brindis('No se pudo quitar'); }
+  }
+
   if (accion === 'registrar-compra') {
     const comprados = estado.d.lista.filter((i) => i.comprado);
     const cat = estado.categorias.find((c) => /supermercado/i.test(c.nombre));
@@ -1219,7 +1484,7 @@ $('#fondo-hoja').addEventListener('click', cerrarHoja);
 
 $('#flotante').addEventListener('click', () => {
   vibrar();
-  if (estado.vista === 'tareas') hojaTarea();
+  if (estado.vista === 'tareas') estado.casaSeg === 'plantas' ? hojaPlanta() : hojaTarea();
   else if (estado.vista === 'servicios') hojaServicio();
   else hojaGasto();
 });
@@ -1231,6 +1496,11 @@ document.addEventListener('click', (ev) => {
   const grupo = p.closest('[data-grupo]');
   grupo.querySelectorAll('.pastilla')
     .forEach((o) => o.setAttribute('aria-pressed', String(o === p)));
+
+  if (grupo.dataset.grupo === 'avisos_n') {
+    const c = $('.horas-avisos');
+    if (c) c.dataset.n = p.dataset.valor;
+  }
 
   // El tipo manda: cambia las categorías disponibles y precarga el reparto.
   // Los botones de reparto siguen ahí para corregir un caso raro.
@@ -1395,6 +1665,58 @@ document.addEventListener('submit', async (ev) => {
       }
       cerrarHoja(); brindis('Servicio guardado'); await refrescar();
     } catch (e) { brindis('No se pudo guardar'); btn.disabled = false; }
+    return;
+  }
+
+  if (form.dataset.form === 'planta') {
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    const t = (k) => form[k].value.trim() || null;
+    const datos = {
+      nombre: form.nombre.value.trim(),
+      especie: t('especie'), accion: form.accion.value.trim() || 'Regar',
+      cantidad: t('cantidad'), cantidad_invierno: t('cantidad_invierno'),
+      instruccion: t('instruccion'), nota: t('nota'),
+      frecuencia_dias: +form.frecuencia_dias.value,
+      frecuencia_invierno: form.frecuencia_invierno.value ? +form.frecuencia_invierno.value : null,
+    };
+    // La fecha puesta a mano no dice quien rego: se limpia quien
+    if ((form.ultimo_riego.value || '') !== form.dataset.riego) {
+      datos.ultimo_riego = form.ultimo_riego.value || null;
+      datos.ultimo_por = null;
+    }
+    try {
+      if (form.dataset.id) await api.actualizarPlanta(form.dataset.id, datos);
+      else await api.crearPlanta({ ...datos, orden: (estado.d.plantas || []).length + 1 });
+      cerrarHoja(); brindis(form.dataset.id ? 'Planta guardada' : 'Planta agregada'); await refrescar();
+    } catch { brindis('No se pudo guardar'); btn.disabled = false; }
+    return;
+  }
+
+  if (form.dataset.form === 'ajustes') {
+    const btn = form.querySelector('[type="submit"]');
+    btn.disabled = true;
+    const n = +(grupoValor(form, 'avisos_n') || 1);
+    const horas = [...new Set([0, 1, 2].slice(0, n).map((i) => +form[`hora_${i}`].value))]
+      .sort((x, y) => x - y);
+    const ajustes = {
+      invierno_desde: +form.invierno_desde.value,
+      invierno_hasta: +form.invierno_hasta.value,
+      avisos_activos: form.avisos_activos.checked,
+      avisos_horas: horas,
+      avisos_insistir: form.avisos_insistir.checked,
+      avisos_plantas: form.avisos_plantas.checked,
+      avisos_servicios: form.avisos_servicios.checked,
+      avisos_tareas: form.avisos_tareas.checked,
+    };
+    // Solo se tocan las plantas cuya fecha cambio
+    const riegos = [...form.querySelectorAll('input[name="riego"]')]
+      .filter((i) => i.value !== i.dataset.original)
+      .map((i) => api.actualizarPlanta(i.dataset.id, { ultimo_riego: i.value || null, ultimo_por: null }));
+    try {
+      await Promise.all([api.guardarAjustes(ajustes), ...riegos]);
+      cerrarHoja(); brindis('Ajustes guardados'); await refrescar();
+    } catch { brindis('No se pudo guardar'); btn.disabled = false; }
     return;
   }
 

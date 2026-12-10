@@ -165,6 +165,28 @@ export const borrarItem = (id) =>
 export const borrarComprados = () =>
   rest('lista_items?comprado=eq.true', { method: 'DELETE' });
 
+// ---------- Plantinutrias y ajustes de Casa ----------
+
+export const traerPlantas = () => rest('v_plantas?order=orden');
+
+/** Registra un riego (hoy, o una fecha pasada que se olvido marcar). */
+export const regarPlanta = (p_planta, p_usuario, p_fecha = null) =>
+  rpc('regar_planta', { p_planta, p_usuario, p_fecha });
+
+export const crearPlanta = (planta) =>
+  rest('plantas', { method: 'POST', body: JSON.stringify(planta) });
+
+export const actualizarPlanta = (id, cambios) =>
+  rest(`plantas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(cambios) });
+
+export const traerAjustes = () =>
+  rest('ajustes_casa?id=eq.1').then((r) => r[0] || null);
+
+export const guardarAjustes = (cambios) =>
+  rest('ajustes_casa?id=eq.1', {
+    method: 'PATCH', body: JSON.stringify({ ...cambios, actualizado_en: new Date().toISOString() }),
+  });
+
 export const completarTarea = (p_tarea_id, p_usuario_id) =>
   rpc('completar_tarea', { p_tarea_id, p_usuario_id });
 

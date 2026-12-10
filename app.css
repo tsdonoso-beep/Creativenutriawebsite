@@ -364,7 +364,7 @@ button { cursor: pointer; }
 /* ---------- Formulario ---------- */
 
 .campo { margin-bottom: 13px; }
-.campo > label:not(.zona-foto) {
+.campo > label:not(.zona-foto):not(.interruptor) {
   display: block; font-size: 12.5px; font-weight: 650;
   color: var(--ink-3); letter-spacing: .03em;
   text-transform: uppercase; margin-bottom: 6px;
@@ -589,3 +589,31 @@ textarea.entrada { resize: none; min-height: 62px; }
 .cinta.hoy     { background: var(--acento-tinte); color: var(--acento); }
 .cinta.pagado  { background: var(--verde-tinte);  color: var(--verde); }
 .cinta.proximo { background: var(--card-2);       color: var(--ink-3); }
+
+/* ---------- Plantinutrias y ajustes de Casa ---------- */
+
+.wrap { white-space: normal !important; }
+
+.planta-cuidado {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 14.5px; font-weight: 600; margin: 2px 0 6px;
+}
+.planta-cuidado svg { width: 18px; height: 18px; color: var(--verde); flex: none; }
+
+.ajustes-titulo {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--ink-3);
+  margin: 22px 0 8px;
+}
+.ajustes-titulo:first-of-type { margin-top: 6px; }
+
+.interruptor {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 0; font-size: 15.5px; color: var(--ink);
+}
+.interruptor input { width: 21px; height: 21px; accent-color: var(--acento); flex: none; }
+
+.horas-avisos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.horas-avisos[data-n="1"] .hora-aviso:not([data-i="0"]),
+.horas-avisos[data-n="2"] .hora-aviso[data-i="2"] { display: none; }
+.hora-aviso .entrada { padding: 11px 10px; }
