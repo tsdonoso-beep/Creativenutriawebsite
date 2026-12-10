@@ -179,6 +179,18 @@ export const crearPlanta = (planta) =>
 export const actualizarPlanta = (id, cambios) =>
   rest(`plantas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(cambios) });
 
+// ---------- Avisos al telefono ----------
+
+/** La clave publica para suscribirse (la privada nunca sale del servidor). */
+export const clavePush = () => fn('avisos', { clave_publica: true });
+
+export const guardarSuscripcion = (p_usuario, p_endpoint, p_p256dh, p_auth, p_dispositivo) =>
+  rpc('guardar_suscripcion', { p_usuario, p_endpoint, p_p256dh, p_auth, p_dispositivo });
+
+export const borrarSuscripcion = (p_endpoint) => rpc('borrar_suscripcion', { p_endpoint });
+
+export const probarAviso = (endpoint) => fn('avisos', { prueba: true, endpoint });
+
 export const traerAjustes = () =>
   rest('ajustes_casa?id=eq.1').then((r) => r[0] || null);
 

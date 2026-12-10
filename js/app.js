@@ -1049,11 +1049,104 @@ function hojaAjustesCasa() {
     </form>`);
 }
 
-/** Estado de los avisos en ESTE telefono. Se completa en la entrega de avisos. */
+// ------------------------------------------------------- avisos al telefono
+
+const hayPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const instalada = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+function deB64u(s) {
+  const r = s.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(r + '='.repeat((4 - (r.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+async function suscripcionActual() {
+  if (!hayPush()) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+
+/** El bloque se pinta primero vacio y se completa al saber el estado del telefono. */
 function bloqueAvisosTelefono() {
-  return `<div class="aviso info">${iconos.destello}
-    <span>Para recibirlos en el teléfono, cada uno los activa en su iPhone. Ese paso llega en la
-    siguiente entrega; lo que configures aquí ya queda guardado.</span></div>`;
+  setTimeout(actualizarBloqueAvisos, 0);
+  return '<div class="fila-sub">Revisando este teléfono…</div>';
+}
+
+async function actualizarBloqueAvisos() {
+  const cont = $('#avisos-telefono');
+  if (!cont) return;
+  let html;
+  if (!hayPush()) {
+    html = esIOS() && !instalada()
+      ? `<div class="aviso info">${iconos.destello}<span>Para recibir avisos, abre la app desde su ícono:
+         en Safari toca Compartir → <b>Agregar a inicio</b>, y entra desde ahí.</span></div>`
+      : `<div class="aviso info">${iconos.alerta}<span>Este navegador no permite avisos.
+         En iPhone necesitas iOS 16.4 o más nuevo.</span></div>`;
+  } else if (Notification.permission === 'denied') {
+    html = `<div class="aviso malo">${iconos.alerta}<span>Los avisos están bloqueados en este teléfono.
+      Actívalos en Ajustes del iPhone → Notificaciones → La Nutria App.</span></div>`;
+  } else {
+    const sub = await suscripcionActual().catch(() => null);
+    html = sub
+      ? `<div class="aviso bueno" style="margin-bottom:10px">${iconos.chulo}<span>Avisos activos en este teléfono.</span></div>
+         <div class="dos">
+           <button class="btn suave" type="button" data-accion="probar-aviso">Probar aviso</button>
+           <button class="btn fantasma" type="button" data-accion="desactivar-avisos">Desactivar</button>
+         </div>`
+      : `<button class="btn suave" type="button" data-accion="activar-avisos">
+           ${iconos.destello} Activar avisos en este teléfono</button>
+         <div class="fila-sub wrap" style="margin-top:6px">Cada uno los activa en su propio teléfono.</div>`;
+  }
+  if ($('#avisos-telefono')) $('#avisos-telefono').innerHTML = html;
+}
+
+/**
+ * Se llama directo desde el toque: iOS solo muestra el permiso si la peticion
+ * nace de un gesto, asi que requestPermission va antes de cualquier otra espera.
+ */
+async function activarAvisos(b) {
+  b.disabled = true;
+  try {
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') throw new Error('No diste permiso para los avisos');
+    const reg = await navigator.serviceWorker.ready;
+    const { clave } = await api.clavePush();
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(clave) });
+    await guardarSub(sub);
+    brindis('Avisos activados en este teléfono');
+  } catch (e) {
+    brindis(e.message || 'No se pudieron activar');
+  }
+  actualizarBloqueAvisos();
+}
+
+function guardarSub(sub) {
+  const j = sub.toJSON();
+  return api.guardarSuscripcion(estado.usuario.id, j.endpoint, j.keys.p256dh, j.keys.auth,
+    navigator.userAgent.slice(0, 160));
+}
+
+/**
+ * El telefono puede renovar su suscripcion por su cuenta; al abrir la app se
+ * vuelve a guardar para que la base no se quede con una direccion vieja.
+ */
+async function sincronizarSuscripcion() {
+  try {
+    if (!hayPush() || Notification.permission !== 'granted' || !estado.usuario) return;
+    const sub = await suscripcionActual();
+    if (sub) await guardarSub(sub);
+  } catch { /* sin red no pasa nada: se intenta en la proxima apertura */ }
+}
+
+/** Abre la seccion que pide la URL (?vista=tareas&seg=plantas), p. ej. desde un aviso. */
+function irDesdeUrl(url) {
+  const q = new URL(url, location.href).searchParams;
+  const vista = q.get('vista');
+  if (vista && SECCIONES.some((s) => s.id === vista)) estado.vista = vista;
+  const seg = q.get('seg');
+  if (seg === 'plantas' || seg === 'tareas') estado.casaSeg = seg;
+  return !!vista;
 }
 
 async function hojaDetalleGasto(gastoId) {
@@ -1438,6 +1531,33 @@ document.addEventListener('click', async (ev) => {
 
   if (accion === 'ajustes-casa') hojaAjustesCasa();
 
+  if (accion === 'activar-avisos') activarAvisos(b);
+
+  if (accion === 'probar-aviso') {
+    b.disabled = true;
+    try {
+      const sub = await suscripcionActual();
+      if (!sub) throw new Error('Este teléfono no tiene los avisos activos');
+      await api.probarAviso(sub.endpoint);
+      brindis('Aviso enviado: debería llegarte en segundos');
+    } catch (e) {
+      // "Error 502" es que el servicio de push (Apple) rechazo el envio
+      brindis(/^Error \d+$/.test(e.message) ? `El aviso no salió (${e.message.toLowerCase()})` : e.message);
+    }
+    b.disabled = false;
+    actualizarBloqueAvisos();
+  }
+
+  if (accion === 'desactivar-avisos') {
+    b.disabled = true;
+    try {
+      const sub = await suscripcionActual();
+      if (sub) { await api.borrarSuscripcion(sub.endpoint).catch(() => {}); await sub.unsubscribe(); }
+      brindis('Avisos desactivados en este teléfono');
+    } catch { brindis('No se pudo desactivar'); }
+    actualizarBloqueAvisos();
+  }
+
   if (accion === 'editar-planta') {
     const pl = (estado.d.plantas || []).find((x) => x.id === id);
     if (pl) hojaPlanta(pl);
@@ -1809,6 +1929,9 @@ setInterval(() => vaciarCola(false), REINTENTO_MS);
 async function arrancar() {
   if (!api.haySesion()) { pintarEntrar(); return; }
 
+  // Si se abrio desde un aviso, ir a esa seccion y limpiar la URL
+  if (irDesdeUrl(location.href)) history.replaceState(null, '', location.pathname);
+
   try {
     [estado.usuarios, estado.categorias, estado.tipos] = await Promise.all([
       api.traerUsuarios(), api.traerCategorias(), api.traerTipos(),
@@ -1849,6 +1972,8 @@ async function arrancar() {
   const colgados = (estado.d.gastos || [])
     .some((g) => g.drive_estado === 'pendiente' || g.drive_estado === 'error');
   if (colgados) api.reintentarDrive().catch(() => {});
+
+  sincronizarSuscripcion();
 }
 
 if ('serviceWorker' in navigator) {
@@ -1860,11 +1985,19 @@ if ('serviceWorker' in navigator) {
       reg.update();
       // Si entra una version nueva mientras la app esta abierta, se recarga
       // sola en cuanto toma el control.
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev.data?.tipo === 'ir' && irDesdeUrl(ev.data.url)) { cerrarHoja(); pintar(); }
+      });
       let recargando = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (recargando) return;
         recargando = true;
-        location.reload();
+        // Se recarga en la misma seccion: con un reload pelado se volvia a
+        // Inicio, y quien abria un aviso justo tras una actualizacion perdia
+        // el destino (las plantas, los servicios).
+        const q = new URLSearchParams({ vista: estado.vista });
+        if (estado.vista === 'tareas') q.set('seg', estado.casaSeg);
+        location.replace(`${location.pathname}?${q}`);
       });
     } catch { /* sin service worker se sigue funcionando, solo que sin offline */ }
   });

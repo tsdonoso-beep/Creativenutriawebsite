@@ -10,7 +10,7 @@
 // Las llamadas a Supabase nunca se cachean: datos viejos servidos como frescos
 // serían peor que un error honesto. De esos se encarga la cola.
 
-const CACHE = 'nutria-v8';
+const CACHE = 'nutria-v9';
 const ARMAZON = [
   './', './index.html', './app.css', './manifest.json',
   './js/app.js', './js/api.js', './js/cola.js', './js/config.js', './js/iconos.js',
@@ -52,4 +52,36 @@ self.addEventListener('fetch', (ev) => {
       })
       .catch(() => caches.match(ev.request).then((g) => g || caches.match('./index.html'))),
   );
+});
+
+// ---------------------------------------------------------------- avisos
+// iOS exige mostrar una notificacion por cada push recibido: no hay avisos
+// silenciosos. El mensaje llega cifrado y el navegador ya lo entrega en claro.
+
+self.addEventListener('push', (ev) => {
+  let d = {};
+  try { d = ev.data ? ev.data.json() : {}; } catch { d = { body: ev.data ? ev.data.text() : '' }; }
+  ev.waitUntil(self.registration.showNotification(d.title || 'LA NUTRIA APP', {
+    body: d.body || '',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    tag: d.tag || 'nutria',
+    data: { url: d.url || './' },
+  }));
+});
+
+// Tocar el aviso abre la seccion que corresponde. Si la app ya esta abierta,
+// se le avisa que cambie de seccion en vez de abrir otra ventana.
+self.addEventListener('notificationclick', (ev) => {
+  ev.notification.close();
+  const url = new URL(ev.notification.data?.url || './', self.registration.scope).href;
+  ev.waitUntil((async () => {
+    const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const v of ventanas) {
+      await v.focus();
+      v.postMessage({ tipo: 'ir', url });
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
 });
