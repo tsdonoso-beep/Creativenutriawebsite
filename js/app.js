@@ -806,8 +806,33 @@ function hojaUsuario() {
           </div>
         </button>`).join('')}
     </div>
-    <button class="btn fantasma" data-accion="salir" style="margin-top:14px">Cerrar sesión</button>`);
+    <div class="campo" style="margin-top:18px"><label>Apariencia en este teléfono</label>
+      <div class="pastillas" data-grupo="tema">
+        ${[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Como el iPhone']].map(([v, t]) => `
+          <button type="button" class="pastilla" data-valor="${v}"
+                  aria-pressed="${temaElegido() === v}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <button class="btn fantasma" data-accion="salir" style="margin-top:6px">Cerrar sesión</button>`);
 }
+
+// ---------------------------------------------------------------- tema
+
+const temaElegido = () => {
+  try { return localStorage.getItem('nutria_tema') || 'claro'; } catch { return 'claro'; }
+};
+
+/** Claro por defecto; "auto" sigue al telefono. Lo mismo que hace index.html al abrir. */
+function aplicarTema(t = temaElegido()) {
+  const oscuro = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+  const barra = document.getElementById('color-barra');
+  if (barra) barra.content = oscuro ? '#12160F' : '#E9EDE5';
+}
+// Si esta en "auto" y el telefono cambia de modo con la app abierta
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+  if (temaElegido() === 'auto') { aplicarTema(); pintar(); }
+});
 
 /** Las categorias del tipo elegido. Al cambiar de tipo se vuelven a pintar. */
 function pastillasCategoria(tipoId, seleccionada) {
@@ -1616,6 +1641,12 @@ document.addEventListener('click', (ev) => {
   const grupo = p.closest('[data-grupo]');
   grupo.querySelectorAll('.pastilla')
     .forEach((o) => o.setAttribute('aria-pressed', String(o === p)));
+
+  if (grupo.dataset.grupo === 'tema') {
+    try { localStorage.setItem('nutria_tema', p.dataset.valor); } catch { /* nada */ }
+    aplicarTema(p.dataset.valor);
+    pintar();   // las barras de colores eligen paleta segun el tema
+  }
 
   if (grupo.dataset.grupo === 'avisos_n') {
     const c = $('.horas-avisos');

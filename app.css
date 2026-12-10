@@ -60,6 +60,9 @@
   }
 }
 
+:root[data-tema="claro"]  { color-scheme: light; }
+:root[data-tema="oscuro"] { color-scheme: dark; }
+
 :root[data-tema="oscuro"] {
   --bg: #12160F; --bg-hueco: #0D1009; --card: #1C211B; --card-2: #242A22;
   --ink: #EDF0E9; --ink-2: #A2ADA2; --ink-3: #6E786E;

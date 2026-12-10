@@ -7,8 +7,19 @@
 <meta name="description" content="Los gastos de casa, la lista de compras y las tareas, en un solo lugar.">
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#E9EDE5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12160F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E9EDE5" id="color-barra">
+<!-- El tema va antes de la hoja de estilos: asi la app abre directo en claro,
+     sin un destello oscuro aunque el iPhone este en modo oscuro. Claro es el
+     valor por defecto; "auto" sigue al telefono. -->
+<script>
+  (function () {
+    var t = 'claro';
+    try { t = localStorage.getItem('nutria_tema') || 'claro'; } catch (e) {}
+    var oscuro = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+    document.getElementById('color-barra').content = oscuro ? '#12160F' : '#E9EDE5';
+  })();
+</script>
 
 <!-- iOS: sin esto la app abre en Safari con su barra en vez de a pantalla completa -->
 <meta name="apple-mobile-web-app-capable" content="yes">
