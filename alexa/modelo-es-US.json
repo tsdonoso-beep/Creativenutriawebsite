@@ -28,7 +28,7 @@
           "slots": [
             {
               "name": "producto",
-              "type": "AMAZON.SearchQuery"
+              "type": "PRODUCTO"
             }
           ]
         },
@@ -129,7 +129,25 @@
             "quien le debe a quien",
             "quien debe",
             "cuanto se debe",
-            "cual es el balance del mes"
+            "cual es el balance del mes",
+            "cuánto llevamos gastando",
+            "cuanto llevamos gastando",
+            "cuánto vamos gastando",
+            "cuanto vamos gastando",
+            "cuánto hemos gastado este mes",
+            "cuanto hemos gastado este mes",
+            "cuánto se gastó",
+            "cuanto se gasto",
+            "cuánto gastamos",
+            "cuanto gastamos",
+            "cuánta plata llevamos",
+            "cuanta plata llevamos",
+            "cuánto dinero llevamos gastado",
+            "cuanto dinero llevamos gastado",
+            "cómo vamos de plata",
+            "como vamos de plata",
+            "cómo están las cuentas",
+            "como estan las cuentas"
           ]
         },
         {
@@ -185,7 +203,7 @@
           "slots": [
             {
               "name": "pregunta",
-              "type": "AMAZON.SearchQuery"
+              "type": "PLATO"
             }
           ]
         },
@@ -274,6 +292,636 @@
                   "pátinson",
                   "el bambú"
                 ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PRODUCTO",
+          "values": [
+            {
+              "name": {
+                "value": "leche"
+              }
+            },
+            {
+              "name": {
+                "value": "huevos"
+              }
+            },
+            {
+              "name": {
+                "value": "pan"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz"
+              }
+            },
+            {
+              "name": {
+                "value": "azúcar"
+              }
+            },
+            {
+              "name": {
+                "value": "sal"
+              }
+            },
+            {
+              "name": {
+                "value": "aceite"
+              }
+            },
+            {
+              "name": {
+                "value": "fideos"
+              }
+            },
+            {
+              "name": {
+                "value": "atún"
+              }
+            },
+            {
+              "name": {
+                "value": "pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "carne"
+              }
+            },
+            {
+              "name": {
+                "value": "pescado"
+              }
+            },
+            {
+              "name": {
+                "value": "queso"
+              }
+            },
+            {
+              "name": {
+                "value": "jamón"
+              }
+            },
+            {
+              "name": {
+                "value": "mantequilla"
+              }
+            },
+            {
+              "name": {
+                "value": "yogur"
+              }
+            },
+            {
+              "name": {
+                "value": "café"
+              }
+            },
+            {
+              "name": {
+                "value": "té"
+              }
+            },
+            {
+              "name": {
+                "value": "galletas"
+              }
+            },
+            {
+              "name": {
+                "value": "papel higiénico"
+              }
+            },
+            {
+              "name": {
+                "value": "detergente"
+              }
+            },
+            {
+              "name": {
+                "value": "lejía"
+              }
+            },
+            {
+              "name": {
+                "value": "jabón"
+              }
+            },
+            {
+              "name": {
+                "value": "champú"
+              }
+            },
+            {
+              "name": {
+                "value": "pasta dental"
+              }
+            },
+            {
+              "name": {
+                "value": "servilletas"
+              }
+            },
+            {
+              "name": {
+                "value": "bolsas de basura"
+              }
+            },
+            {
+              "name": {
+                "value": "papa"
+              }
+            },
+            {
+              "name": {
+                "value": "camote"
+              }
+            },
+            {
+              "name": {
+                "value": "cebolla"
+              }
+            },
+            {
+              "name": {
+                "value": "tomate"
+              }
+            },
+            {
+              "name": {
+                "value": "ajo"
+              }
+            },
+            {
+              "name": {
+                "value": "limón"
+              }
+            },
+            {
+              "name": {
+                "value": "palta"
+              }
+            },
+            {
+              "name": {
+                "value": "plátano"
+              }
+            },
+            {
+              "name": {
+                "value": "manzana"
+              }
+            },
+            {
+              "name": {
+                "value": "naranja"
+              }
+            },
+            {
+              "name": {
+                "value": "lechuga"
+              }
+            },
+            {
+              "name": {
+                "value": "zanahoria"
+              }
+            },
+            {
+              "name": {
+                "value": "pepino"
+              }
+            },
+            {
+              "name": {
+                "value": "culantro"
+              }
+            },
+            {
+              "name": {
+                "value": "ají amarillo"
+              }
+            },
+            {
+              "name": {
+                "value": "choclo"
+              }
+            },
+            {
+              "name": {
+                "value": "menestras"
+              }
+            },
+            {
+              "name": {
+                "value": "lentejas"
+              }
+            },
+            {
+              "name": {
+                "value": "frijoles"
+              }
+            },
+            {
+              "name": {
+                "value": "avena"
+              }
+            },
+            {
+              "name": {
+                "value": "harina"
+              }
+            },
+            {
+              "name": {
+                "value": "agua"
+              }
+            },
+            {
+              "name": {
+                "value": "gaseosa"
+              }
+            },
+            {
+              "name": {
+                "value": "cerveza"
+              }
+            },
+            {
+              "name": {
+                "value": "vino"
+              }
+            },
+            {
+              "name": {
+                "value": "agua de mesa"
+              }
+            },
+            {
+              "name": {
+                "value": "comida de gato"
+              }
+            },
+            {
+              "name": {
+                "value": "esponjas"
+              }
+            },
+            {
+              "name": {
+                "value": "lavavajilla"
+              }
+            },
+            {
+              "name": {
+                "value": "suavizante"
+              }
+            },
+            {
+              "name": {
+                "value": "papel toalla"
+              }
+            },
+            {
+              "name": {
+                "value": "pechuga de pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "carne molida"
+              }
+            },
+            {
+              "name": {
+                "value": "leche evaporada"
+              }
+            },
+            {
+              "name": {
+                "value": "canchita"
+              }
+            },
+            {
+              "name": {
+                "value": "mayonesa"
+              }
+            },
+            {
+              "name": {
+                "value": "ketchup"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PLATO",
+          "values": [
+            {
+              "name": {
+                "value": "arroz con pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "ají de gallina"
+              }
+            },
+            {
+              "name": {
+                "value": "lomo saltado"
+              }
+            },
+            {
+              "name": {
+                "value": "ceviche"
+              }
+            },
+            {
+              "name": {
+                "value": "causa limeña"
+              }
+            },
+            {
+              "name": {
+                "value": "papa a la huancaína"
+              }
+            },
+            {
+              "name": {
+                "value": "seco de res"
+              }
+            },
+            {
+              "name": {
+                "value": "tallarines verdes"
+              }
+            },
+            {
+              "name": {
+                "value": "tallarines rojos"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz chaufa"
+              }
+            },
+            {
+              "name": {
+                "value": "pollo a la brasa"
+              }
+            },
+            {
+              "name": {
+                "value": "carapulcra"
+              }
+            },
+            {
+              "name": {
+                "value": "rocoto relleno"
+              }
+            },
+            {
+              "name": {
+                "value": "anticuchos"
+              }
+            },
+            {
+              "name": {
+                "value": "estofado de pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "sopa de pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "caldo de gallina"
+              }
+            },
+            {
+              "name": {
+                "value": "chupe de camarones"
+              }
+            },
+            {
+              "name": {
+                "value": "olluquito"
+              }
+            },
+            {
+              "name": {
+                "value": "frejoles con seco"
+              }
+            },
+            {
+              "name": {
+                "value": "lentejas con arroz"
+              }
+            },
+            {
+              "name": {
+                "value": "tacu tacu"
+              }
+            },
+            {
+              "name": {
+                "value": "papa rellena"
+              }
+            },
+            {
+              "name": {
+                "value": "tortilla de verduras"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz chaufa de pollo"
+              }
+            },
+            {
+              "name": {
+                "value": "pescado frito"
+              }
+            },
+            {
+              "name": {
+                "value": "chicharrón"
+              }
+            },
+            {
+              "name": {
+                "value": "escabeche"
+              }
+            },
+            {
+              "name": {
+                "value": "sudado de pescado"
+              }
+            },
+            {
+              "name": {
+                "value": "quinua"
+              }
+            },
+            {
+              "name": {
+                "value": "guiso"
+              }
+            },
+            {
+              "name": {
+                "value": "pastel de papa"
+              }
+            },
+            {
+              "name": {
+                "value": "lasaña"
+              }
+            },
+            {
+              "name": {
+                "value": "pizza"
+              }
+            },
+            {
+              "name": {
+                "value": "hamburguesas"
+              }
+            },
+            {
+              "name": {
+                "value": "huevos revueltos"
+              }
+            },
+            {
+              "name": {
+                "value": "panqueques"
+              }
+            },
+            {
+              "name": {
+                "value": "queque"
+              }
+            },
+            {
+              "name": {
+                "value": "mazamorra morada"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz con leche"
+              }
+            },
+            {
+              "name": {
+                "value": "suspiro a la limeña"
+              }
+            },
+            {
+              "name": {
+                "value": "picarones"
+              }
+            },
+            {
+              "name": {
+                "value": "pie de limón"
+              }
+            },
+            {
+              "name": {
+                "value": "un huevo duro"
+              }
+            },
+            {
+              "name": {
+                "value": "arroz blanco"
+              }
+            },
+            {
+              "name": {
+                "value": "fideos"
+              }
+            },
+            {
+              "name": {
+                "value": "pollo al horno"
+              }
+            },
+            {
+              "name": {
+                "value": "pechuga a la plancha"
+              }
+            },
+            {
+              "name": {
+                "value": "ensalada"
+              }
+            },
+            {
+              "name": {
+                "value": "salsa criolla"
+              }
+            },
+            {
+              "name": {
+                "value": "huancaína"
+              }
+            },
+            {
+              "name": {
+                "value": "chimichurri"
+              }
+            },
+            {
+              "name": {
+                "value": "pure de papa"
+              }
+            },
+            {
+              "name": {
+                "value": "menestrón"
+              }
+            },
+            {
+              "name": {
+                "value": "sopa de verduras"
+              }
+            },
+            {
+              "name": {
+                "value": "algo con pollo y arroz"
+              }
+            },
+            {
+              "name": {
+                "value": "algo rápido"
+              }
+            },
+            {
+              "name": {
+                "value": "algo vegetariano"
+              }
+            },
+            {
+              "name": {
+                "value": "la cena"
+              }
+            },
+            {
+              "name": {
+                "value": "el almuerzo"
               }
             }
           ]
