@@ -20,7 +20,10 @@
             "anota {producto} en la lista",
             "falta {producto}",
             "hay que comprar {producto}",
-            "compra {producto}"
+            "compra {producto}",
+            "anade {producto}",
+            "anada {producto}",
+            "anade {producto} a la lista"
           ],
           "slots": [
             {
@@ -40,7 +43,14 @@
             "léeme la lista",
             "qué dice la lista",
             "la lista de compras",
-            "qué hay que comprar"
+            "qué hay que comprar",
+            "que hay en la lista",
+            "que falta comprar",
+            "que tengo que comprar",
+            "que tenemos que comprar",
+            "leeme la lista",
+            "que dice la lista",
+            "que hay que comprar"
           ]
         },
         {
@@ -54,7 +64,14 @@
             "a qué planta le toca agua",
             "cómo están las plantas",
             "hay que regar algo",
-            "toca regar"
+            "toca regar",
+            "que planta toca regar",
+            "que plantas toca regar",
+            "que toca regar",
+            "que toca regar hoy",
+            "que plantas hay que regar",
+            "a que planta le toca agua",
+            "como estan las plantas"
           ]
         },
         {
@@ -71,7 +88,17 @@
             "sumergí a {planta}",
             "que sumergí a {planta}",
             "anota que regué a {planta}",
-            "marca a {planta} como regada"
+            "marca a {planta} como regada",
+            "regue a {planta}",
+            "ya regue a {planta}",
+            "regue {planta}",
+            "que regue a {planta}",
+            "que ya regue a {planta}",
+            "le cambie el agua a {planta}",
+            "que le cambie el agua a {planta}",
+            "sumergi a {planta}",
+            "que sumergi a {planta}",
+            "anota que regue a {planta}"
           ],
           "slots": [
             {
@@ -92,7 +119,17 @@
             "quién le debe a quién",
             "quién debe",
             "cuánto se debe",
-            "cuál es el balance del mes"
+            "cuál es el balance del mes",
+            "cuanto llevamos gastado",
+            "cuanto gastamos este mes",
+            "cuanto hemos gastado",
+            "cuanto llevamos este mes",
+            "como van las cuentas",
+            "como vamos con los gastos",
+            "quien le debe a quien",
+            "quien debe",
+            "cuanto se debe",
+            "cual es el balance del mes"
           ]
         },
         {
@@ -112,7 +149,38 @@
             "cuánto tiempo hiervo {pregunta}",
             "con qué reemplazo {pregunta}",
             "una pregunta de cocina {pregunta}",
-            "ayúdame a cocinar {pregunta}"
+            "ayúdame a cocinar {pregunta}",
+            "cómo cocino {pregunta}",
+            "cómo se cocina {pregunta}",
+            "cómo preparar {pregunta}",
+            "cómo hacer {pregunta}",
+            "quiero cocinar {pregunta}",
+            "quiero hacer {pregunta}",
+            "enséñame a hacer {pregunta}",
+            "dime cómo hacer {pregunta}",
+            "dime la receta de {pregunta}",
+            "la receta de {pregunta}",
+            "receta para {pregunta}",
+            "cocina {pregunta}",
+            "tengo una pregunta de cocina {pregunta}",
+            "pregunta de cocina {pregunta}",
+            "como hago {pregunta}",
+            "como se hace {pregunta}",
+            "como preparo {pregunta}",
+            "como se prepara {pregunta}",
+            "que cocino con {pregunta}",
+            "que preparo con {pregunta}",
+            "que puedo hacer con {pregunta}",
+            "cuanto tiempo se cocina {pregunta}",
+            "cuanto tiempo hiervo {pregunta}",
+            "con que reemplazo {pregunta}",
+            "ayudame a cocinar {pregunta}",
+            "como cocino {pregunta}",
+            "como se cocina {pregunta}",
+            "como preparar {pregunta}",
+            "como hacer {pregunta}",
+            "ensename a hacer {pregunta}",
+            "dime como hacer {pregunta}"
           ],
           "slots": [
             {
@@ -133,7 +201,16 @@
             "qué hago de comer",
             "qué hago de almuerzo",
             "qué hago de cena",
-            "dame una idea para cocinar"
+            "dame una idea para cocinar",
+            "que cocino con lo que compramos",
+            "que cocino con lo que hay",
+            "que puedo cocinar con lo que hay",
+            "que preparo hoy",
+            "que cocino hoy",
+            "que cocinamos hoy",
+            "que hago de comer",
+            "que hago de almuerzo",
+            "que hago de cena"
           ]
         },
         {
@@ -201,7 +278,12 @@
             }
           ]
         }
-      ]
+      ],
+      "modelConfiguration": {
+        "fallbackIntentSensitivity": {
+          "level": "LOW"
+        }
+      }
     }
   }
 }

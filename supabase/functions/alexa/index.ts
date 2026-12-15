@@ -24,12 +24,20 @@ function clavesGemini(): string[] {
 
 // ---------------------------------------------------------------- respuestas
 
-const decir = (texto: string, seguir = false) => new Response(JSON.stringify({
+/**
+ * 'abierta' (lo normal): responde y deja la conversacion abierta sin volver a
+ * preguntar, para encadenar otra orden sin repetir "la nutria". Hace falta:
+ * con la sesion cerrada, "como hago arroz con pollo" lo contesta la Alexa
+ * normal, que no tiene recetas en este idioma y region.
+ * 'preguntar': espera una respuesta y la vuelve a pedir si no llega.
+ * 'cerrar': solo para "para" y "cancela".
+ */
+const decir = (texto: string, modo: 'abierta' | 'preguntar' | 'cerrar' = 'abierta') => new Response(JSON.stringify({
   version: '1.0',
   response: {
     outputSpeech: { type: 'PlainText', text: texto },
-    ...(seguir ? { reprompt: { outputSpeech: { type: 'PlainText', text: '¿Qué más necesitas?' } } } : {}),
-    shouldEndSession: !seguir,
+    ...(modo === 'preguntar' ? { reprompt: { outputSpeech: { type: 'PlainText', text: '¿Qué más necesitas?' } } } : {}),
+    shouldEndSession: modo === 'cerrar',
   },
 }), { headers: { 'Content-Type': 'application/json' } });
 
@@ -98,7 +106,7 @@ async function preguntarGemini(pregunta: string): Promise<string> {
 // ---------------------------------------------------------------- intenciones
 
 async function agregar(supa: any, producto: string) {
-  if (!producto) return decir('¿Qué quieres que agregue a la lista?', true);
+  if (!producto) return decir('¿Qué quieres que agregue a la lista?', 'preguntar');
   const nombres = producto.split(/,| y | e /).map((x) => x.trim()).filter(Boolean)
     .map((x) => x[0].toUpperCase() + x.slice(1));
   const { count } = await supa.from('lista_items').select('id', { count: 'exact', head: true });
@@ -133,7 +141,7 @@ async function plantasHoy(supa: any) {
 }
 
 async function regue(supa: any, dicho: string) {
-  if (!dicho) return decir('¿A qué planta regaste?', true);
+  if (!dicho) return decir('¿A qué planta regaste?', 'preguntar');
   const { data } = await supa.from('plantas').select('id, nombre, ultimo_riego').eq('activa', true);
   const p = (data || []).find((x: any) => sinTildes(x.nombre) === sinTildes(dicho))
     || (data || []).find((x: any) => sinTildes(dicho).includes(sinTildes(x.nombre)));
@@ -214,7 +222,7 @@ Deno.serve(async (req) => {
     return decir('Esta skill todavía no está habilitada. Avísale a Tomás.');
   }
 
-  if (r.type === 'LaunchRequest') return decir('Hola, soy la nutria. ' + AYUDA + ' ¿Qué necesitas?', true);
+  if (r.type === 'LaunchRequest') return decir('Hola, soy la nutria. ' + AYUDA + ' ¿Qué necesitas?', 'preguntar');
   if (r.type === 'SessionEndedRequest') return new Response(JSON.stringify({ version: '1.0', response: {} }));
   if (r.type !== 'IntentRequest') return decir('No entendí eso.');
 
@@ -228,14 +236,14 @@ Deno.serve(async (req) => {
       case 'GastosIntent': return await gastos(supa);
       case 'CocinaIntent': {
         const q = valorSlot(intent, 'pregunta');
-        return q ? decir(await preguntarGemini(q)) : decir('¿Qué quieres cocinar?', true);
+        return q ? decir(await preguntarGemini(q)) : decir('¿Qué quieres cocinar?', 'preguntar');
       }
       case 'CocinarCompradoIntent': return await cocinarConLoComprado(supa);
-      case 'AMAZON.HelpIntent': return decir(AYUDA + ' ¿Qué necesitas?', true);
+      case 'AMAZON.HelpIntent': return decir(AYUDA + ' ¿Qué necesitas?', 'preguntar');
       case 'AMAZON.StopIntent':
       case 'AMAZON.CancelIntent':
-      case 'AMAZON.NavigateHomeIntent': return decir('Listo.');
-      case 'AMAZON.FallbackIntent': return decir('No entendí. ' + AYUDA, true);
+      case 'AMAZON.NavigateHomeIntent': return decir('Listo.', 'cerrar');
+      case 'AMAZON.FallbackIntent': return decir('No entendí. ' + AYUDA, 'preguntar');
       default: return decir('No sé hacer eso todavía.');
     }
   } catch (e) {
