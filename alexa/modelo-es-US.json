@@ -926,12 +926,7 @@
             }
           ]
         }
-      ],
-      "modelConfiguration": {
-        "fallbackIntentSensitivity": {
-          "level": "LOW"
-        }
-      }
+      ]
     }
   }
 }
