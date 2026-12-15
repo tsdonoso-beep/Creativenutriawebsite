@@ -1,0 +1,207 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "la nutria",
+      "intents": [
+        {
+          "name": "AgregarIntent",
+          "samples": [
+            "agrega {producto}",
+            "agregue {producto}",
+            "añade {producto}",
+            "añada {producto}",
+            "anota {producto}",
+            "anote {producto}",
+            "pon {producto} en la lista",
+            "ponga {producto} en la lista",
+            "agrega {producto} a la lista",
+            "agregue {producto} a la lista",
+            "añade {producto} a la lista",
+            "anota {producto} en la lista",
+            "falta {producto}",
+            "hay que comprar {producto}",
+            "compra {producto}"
+          ],
+          "slots": [
+            {
+              "name": "producto",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "ListaIntent",
+          "samples": [
+            "qué hay en la lista",
+            "qué falta comprar",
+            "qué tengo que comprar",
+            "qué tenemos que comprar",
+            "lee la lista",
+            "léeme la lista",
+            "qué dice la lista",
+            "la lista de compras",
+            "qué hay que comprar"
+          ]
+        },
+        {
+          "name": "PlantasIntent",
+          "samples": [
+            "qué planta toca regar",
+            "qué plantas toca regar",
+            "qué toca regar",
+            "qué toca regar hoy",
+            "qué plantas hay que regar",
+            "a qué planta le toca agua",
+            "cómo están las plantas",
+            "hay que regar algo",
+            "toca regar"
+          ]
+        },
+        {
+          "name": "RegueIntent",
+          "samples": [
+            "regué a {planta}",
+            "ya regué a {planta}",
+            "acabo de regar a {planta}",
+            "regué {planta}",
+            "que regué a {planta}",
+            "que ya regué a {planta}",
+            "le cambié el agua a {planta}",
+            "que le cambié el agua a {planta}",
+            "sumergí a {planta}",
+            "que sumergí a {planta}",
+            "anota que regué a {planta}",
+            "marca a {planta} como regada"
+          ],
+          "slots": [
+            {
+              "name": "planta",
+              "type": "PLANTA"
+            }
+          ]
+        },
+        {
+          "name": "GastosIntent",
+          "samples": [
+            "cuánto llevamos gastado",
+            "cuánto gastamos este mes",
+            "cuánto hemos gastado",
+            "cuánto llevamos este mes",
+            "cómo van las cuentas",
+            "cómo vamos con los gastos",
+            "quién le debe a quién",
+            "quién debe",
+            "cuánto se debe",
+            "cuál es el balance del mes"
+          ]
+        },
+        {
+          "name": "CocinaIntent",
+          "samples": [
+            "cómo hago {pregunta}",
+            "cómo se hace {pregunta}",
+            "cómo preparo {pregunta}",
+            "cómo se prepara {pregunta}",
+            "receta de {pregunta}",
+            "dame una receta de {pregunta}",
+            "una receta de {pregunta}",
+            "qué cocino con {pregunta}",
+            "qué preparo con {pregunta}",
+            "qué puedo hacer con {pregunta}",
+            "cuánto tiempo se cocina {pregunta}",
+            "cuánto tiempo hiervo {pregunta}",
+            "con qué reemplazo {pregunta}",
+            "una pregunta de cocina {pregunta}",
+            "ayúdame a cocinar {pregunta}"
+          ],
+          "slots": [
+            {
+              "name": "pregunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ]
+        },
+        {
+          "name": "CocinarCompradoIntent",
+          "samples": [
+            "qué cocino con lo que compramos",
+            "qué cocino con lo que hay",
+            "qué puedo cocinar con lo que hay",
+            "qué preparo hoy",
+            "qué cocino hoy",
+            "qué cocinamos hoy",
+            "qué hago de comer",
+            "qué hago de almuerzo",
+            "qué hago de cena",
+            "dame una idea para cocinar"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "PLANTA",
+          "values": [
+            {
+              "name": {
+                "value": "Coco"
+              }
+            },
+            {
+              "name": {
+                "value": "Robert",
+                "synonyms": [
+                  "róbert",
+                  "roberto",
+                  "la boa"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Lolo",
+                "synonyms": [
+                  "el caucho"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "Bimba"
+              }
+            },
+            {
+              "name": {
+                "value": "Pattinson",
+                "synonyms": [
+                  "patinson",
+                  "pátinson",
+                  "el bambú"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
