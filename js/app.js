@@ -471,7 +471,7 @@ function filaServicio(s) {
         <div class="fila-tit">${escapar(s.nombre)}</div>
         <div class="serv-fecha ${u}">
           ${escapar(fechaLarga(s.fecha_vencimiento))}
-          ${s.monto != null ? ' · ' + solesTxt(s.monto) : ''}
+          ${s.monto != null ? ' · ' + solesTxt(s.monto) : u !== 'pagado' ? ' · monto variable' : ''}
         </div>
       </div>
       <div class="serv-dias ${u}">
@@ -1265,6 +1265,10 @@ function hojaServicio(servicio = null) {
         </div>
       </div>
 
+      <label class="interruptor"><input type="checkbox" name="monto_fijo"
+        ${servicio?.monto_fijo ? 'checked' : ''}>
+        Monto fijo cada mes: se marca pagado con un toque</label>
+
       <div class="campo">
         <label>Quién lo paga</label>
         <div class="pastillas" data-grupo="responsable_id">
@@ -1300,6 +1304,8 @@ function hojaServicio(servicio = null) {
 function hojaPagar(pagoId) {
   const s = (estado.d.servicios || []).find((x) => x.pago_id === pagoId);
   if (!s) return;
+  // Monto fijo y aun pendiente: no hay nada que escribir, solo confirmar.
+  const fijo = s.monto_fijo && s.estado !== 'pagado' && Number(s.monto) > 0;
 
   abrirHoja(`
     <h2 id="hoja-titulo">${escapar(s.nombre)}</h2>
@@ -1314,6 +1320,12 @@ function hojaPagar(pagoId) {
     </div>
 
     <form data-form="pagar" data-id="${pagoId}">
+      ${fijo ? `
+      <input type="hidden" name="monto" value="${s.monto}">
+      <div class="campo">
+        <label>Monto fijo</label>
+        <div class="monto-grande">${soles(s.monto)}</div>
+      </div>` : `
       <div class="campo">
         <label class="zona-foto" id="zona-recibo">
           ${iconos.subir}
@@ -1327,8 +1339,9 @@ function hojaPagar(pagoId) {
       <div class="campo">
         <label>Monto a pagar</label>
         <input class="entrada" name="monto" type="number" step="0.01" inputmode="decimal"
-               required value="${s.monto ?? ''}" style="font-size:26px;font-weight:750">
-      </div>
+               min="0.01" required value="${s.monto ?? ''}" placeholder="Monto de este mes"
+               style="font-size:26px;font-weight:750">
+      </div>`}
 
       <div class="dos">
         <div class="campo">
@@ -1351,7 +1364,7 @@ function hojaPagar(pagoId) {
         ? `<div class="aviso bueno">${iconos.chulo} Ya está pagado${s.drive_url
             ? ` · <a href="${s.drive_url}" target="_blank" rel="noopener"
                  style="color:inherit;text-decoration:underline">ver recibo</a>` : ''}</div>`
-        : `<button class="btn acento" type="submit">Marcar como pagado</button>`}
+        : `<button class="btn acento" type="submit">${fijo ? 'Ya pagué' : 'Marcar como pagado'}</button>`}
 
       <button class="btn suave" type="button" data-accion="editar-servicio"
               data-id="${s.pago_id}">Editar servicio</button>
@@ -1803,6 +1816,7 @@ document.addEventListener('submit', async (ev) => {
       responsable_id: grupoValor(form, 'responsable_id'),
       dia_vencimiento: +form.dia_vencimiento.value,
       monto_estimado: form.monto_estimado.value ? +form.monto_estimado.value : null,
+      monto_fijo: form.monto_fijo.checked && !!form.monto_estimado.value,
       proveedor: form.proveedor.value.trim() || null,
       numero_suministro: form.numero_suministro.value.replace(/\D/g, '') || null,
     };
